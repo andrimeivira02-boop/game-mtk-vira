@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Lompat Katak: Game Bilangan Bulat</title>
+<meta name="claude:search" content="Game matematika online tentang bilangan bulat untuk kelas VII. Pemain membantu seekor katak melompat di garis bilangan dengan menjawab soal perbandingan, lawan bilangan, penjumlahan, pengurangan, dan soal cerita dalam tiga level, dengan nyawa, timer, skor, dan bintang.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9f6ee;--card:#fff;--ink:#17302a;--mute:#56706a;--line:#cfe3d8;--pos:#0e7c6b;--neg:#c2410c;--pbg:#d9f0e6;--ok:#0e7c6b;--bad:#b42318;--btn:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a17;--card:#17262277;--ink:#e6f2ee;--mute:#9bb5ad;--line:#2b4540;--pos:#4fd1b8;--neg:#ff9b66;--pbg:#143a32;--ok:#4fd1b8;--bad:#ff8a80;--btn:#1d322d}}
+:root[data-theme="dark"]{--bg:#0f1a17;--card:#172622;--ink:#e6f2ee;--mute:#9bb5ad;--line:#2b4540;--pos:#4fd1b8;--neg:#ff9b66;--pbg:#143a32;--ok:#4fd1b8;--bad:#ff8a80;--btn:#1d322d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:17px;line-height:1.5;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:18px 14px 40px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px}
+h1{font-size:2.1rem;font-weight:900;margin:0 0 6px;line-height:1.15}
+.mute{color:var(--mute)}
+button{font:inherit;font-weight:800;cursor:pointer;border-radius:12px;border:2px solid var(--pos);background:var(--pos);color:#fff;padding:12px 18px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) button.pri{color:#06201b}}
+:root[data-theme="dark"] button.pri{color:#06201b}
+button.ghost{background:transparent;color:var(--pos)}
+button:focus-visible{outline:3px solid var(--neg);outline-offset:2px}
+.lv{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:10px 0;background:var(--btn);color:var(--ink);border:2px solid var(--line);padding:14px}
+.lv:hover{border-color:var(--pos)}
+.lv .ic{font-size:2rem}.lv small{display:block;font-weight:600;color:var(--mute)}
+.lv .st{margin-left:auto;font-size:.9rem;color:var(--mute);text-align:right}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;margin-bottom:10px;flex-wrap:wrap}
+.pill{background:var(--pbg);border-radius:99px;padding:4px 12px}
+.tbar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:12px}
+.tbar i{display:block;height:100%;width:100%;background:var(--pos);transition:width .1s linear}
+.tbar i.low{background:var(--neg)}
+.line{position:relative;margin:6px 0 14px;padding-top:34px}
+.line svg{display:block;width:100%;height:auto;color:var(--ink)}
+.frog{position:absolute;top:0;font-size:clamp(26px,7vw,38px);transform:translateX(-50%);transition:left .7s cubic-bezier(.3,1.4,.5,1);line-height:1}
+.flag{position:absolute;top:0;font-size:clamp(22px,6vw,30px);transform:translateX(-50%);line-height:1;opacity:0}
+.flag.on{opacity:1}
+.qt{font-size:1.25rem;font-weight:800;margin:0 0 12px;min-height:3.2em}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{background:var(--btn);color:var(--ink);border:2px solid var(--line);font-size:1.4rem;padding:16px 8px}
+.opts button:hover:not(:disabled){border-color:var(--pos)}
+.opts button.right{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opts button.wrong{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opts button:disabled{cursor:default}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--pbg);display:none}
+.fb.show{display:block}
+.fb b.g{color:var(--ok)}.fb b.r{color:var(--bad)}
+.shake{animation:sh .35s}
+@keyframes sh{20%{transform:translateX(-6px)}60%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.frog{transition:none}.shake{animation:none}}
+.stars{font-size:2.6rem;letter-spacing:6px}
+.big{font-size:2.6rem;font-weight:900;color:var(--pos)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<main>
+
+<div id="menu" class="card">
+<h1>Lompat Katak 🐸</h1>
+<p class="mute" style="margin-top:0">Bantu Kodok Bulat melompat di garis bilangan. Jawab soal bilangan bulat dengan benar sebelum waktu habis. Kamu punya 3 nyawa.</p>
+<div id="lvls"></div>
+<p class="mute" style="font-size:.9rem;margin-bottom:0">Skor: 10 poin per jawaban benar, ditambah bonus kecepatan dan bonus beruntun.</p>
+</div>
+
+<div id="game" class="hide">
+<div class="hud">
+<span class="pill" id="hLv"></span>
+<span class="pill" id="hQ"></span>
+<span class="pill" id="hLife"></span>
+<span class="pill" id="hScore"></span>
+</div>
+<div class="card">
+<div class="tbar"><i id="tb"></i></div>
+<div class="line" id="line"></div>
+<p class="qt" id="qt"></p>
+<div class="opts" id="opts"></div>
+<div class="fb" id="fb" aria-live="polite"></div>
+<div class="row"><button class="pri hide" id="next">Lanjut</button><button class="ghost" id="quit">Keluar</button></div>
+</div>
+</div>
+
+<div id="end" class="card hide" style="text-align:center">
+<h1 id="eT"></h1>
+<div class="stars" id="eS" aria-hidden="true"></div>
+<div class="big" id="eP"></div>
+<p class="mute" id="eM"></p>
+<div class="row" style="justify-content:center"><button class="pri" id="again">Main lagi</button><button class="ghost" id="toMenu">Pilih level</button></div>
+</div>
+
+</main>
+<script>
+var MIN=-15,MAX=15,TOTAL=10,TIME=20,KEY="lompat-katak";
+var LV=[
+{n:"Level 1",d:"Kenali dan bandingkan",ic:"🌱"},
+{n:"Level 2",d:"Tambah dan kurang",ic:"🌿"},
+{n:"Level 3",d:"Soal cerita dan tantangan",ic:"🌳"}
+];
+var S={},best={};
+var $=function(i){return document.getElementById(i)};
+var sg=function(n){return n<0?"−"+Math.abs(n):""+n};
+var br=function(n){return n<0?"("+sg(n)+")":""+n};
+var rnd=function(a,b){return a+Math.floor(Math.random()*(b-a+1))};
+var pick=function(a){return a[rnd(0,a.length-1)]};
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
+
+function opts(ans,extra){
+ var c=[ans+1,ans-1,-ans,ans+2,ans-2,ans+3,ans-3].concat(extra||[]),u=[];
+ shuffle(c).forEach(function(v){if(v!==ans&&u.indexOf(v)<0&&v>=MIN&&v<=MAX)u.push(v)});
+ return shuffle([ans].concat(u.slice(0,3)));
+}
+
+function gen(l){
+ var a,b,r,t;
+ if(l===0){
+  t=rnd(0,3);
+  if(t===0||t===1){
+   do{a=rnd(-9,9);b=rnd(-9,9)}while(a===b);
+   var small=t===0,ans=small?Math.min(a,b):Math.max(a,b);
+   return {q:"Mana bilangan yang lebih "+(small?"kecil":"besar")+": "+sg(a)+" atau "+sg(b)+"?",o:shuffle([a,b]),ans:ans,from:0,
+    e:"Pada garis bilangan, bilangan yang lebih ke kiri lebih kecil. Jadi yang lebih "+(small?"kecil":"besar")+" adalah "+sg(ans)+"."};
+  }
+  if(t===2){a=rnd(2,12)*pick([1,-1]);return {q:"Apa lawan (kebalikan) dari "+sg(a)+"?",o:opts(-a,[0]),ans:-a,from:a,e:"Lawan suatu bilangan berjarak sama dari 0 tetapi di sisi seberang: "+sg(a)+" lawannya "+sg(-a)+"."};}
+  a=rnd(1,9);b=rnd(1,9);r=-Math.max(a,b);
+  return {q:"Suhu manakah yang paling dingin: "+sg(-a)+" °C atau "+sg(-b)+" °C?",o:shuffle([-a,-b]),ans:Math.min(-a,-b),from:0,e:"Suhu negatif yang angkanya lebih besar justru lebih dingin. Jadi "+sg(Math.min(-a,-b))+" °C yang paling dingin."};
+ }
+ if(l===1){
+  do{a=rnd(-9,9);b=rnd(-9,9);r=0}while(!a||!b||a-0<MIN);
+  if(Math.random()<.5){
+   r=a+b;if(r<MIN||r>MAX)return gen(1);
+   return {q:"Hitung: "+sg(a)+" + "+br(b)+" = …",o:opts(r,[a-b]),ans:r,from:a,e:"Mulai di "+sg(a)+", lalu geser "+Math.abs(b)+" langkah ke "+(b>0?"kanan":"kiri")+". Hasilnya "+sg(r)+"."};
+  }
+  r=a-b;if(r<MIN||r>MAX)return gen(1);
+  return {q:"Hitung: "+sg(a)+" − "+br(b)+" = …",o:opts(r,[a+b]),ans:r,from:a,e:sg(a)+" − "+br(b)+" sama dengan "+sg(a)+" + "+br(-b)+". Hasilnya "+sg(r)+"."};
+ }
+ t=rnd(0,3);
+ if(t===0){a=rnd(-8,4);b=rnd(3,9);r=a+b;if(r>MAX)return gen(2);
+  return {q:"Pagi hari suhu di puncak gunung "+sg(a)+" °C. Siang hari suhu naik "+b+" °C. Suhu siang hari adalah … °C",o:opts(r,[a-b]),ans:r,from:a,e:"Naik berarti ditambah: "+sg(a)+" + "+b+" = "+sg(r)+"."};}
+ if(t===1){a=rnd(-2,6);b=rnd(3,9);r=a-b;if(r<MIN)return gen(2);
+  return {q:"Suhu mula-mula "+sg(a)+" °C, lalu turun "+b+" °C. Suhu sekarang … °C",o:opts(r,[a+b]),ans:r,from:a,e:"Turun berarti dikurangi: "+sg(a)+" − "+b+" = "+sg(r)+"."};}
+ if(t===2){a=rnd(1,8);b=rnd(a+1,a+6);r=a-b;
+  return {q:"Lift berada di lantai "+a+" lalu turun "+b+" lantai. Lantai 0 adalah lobi dan lantai −1 adalah basement 1. Lift sekarang di lantai …",o:opts(r,[a+b]),ans:r,from:a,e:a+" − "+b+" = "+sg(r)+", yaitu basement "+Math.abs(r)+"."};}
+ a=rnd(2,9);b=rnd(1,9);r=-a+b;
+ return {q:"Dina punya utang "+a+" ribu rupiah (ditulis "+sg(-a)+"). Ia menerima "+b+" ribu rupiah dan mengurangi utangnya. Saldonya sekarang … ribu rupiah",o:opts(r,[a+b,-a-b]),ans:r,from:-a,e:sg(-a)+" + "+b+" = "+sg(r)+(r<0?", artinya utangnya masih tersisa.":r===0?", artinya utangnya lunas.":", artinya utangnya lunas dan ada sisa uang.")};
+}
+
+function X(v){v=Math.max(MIN,Math.min(MAX,v));return (20+(v-MIN)*20)/640*100}
+function drawLine(){
+ var s='<svg viewBox="0 0 640 56" role="img" aria-label="Garis bilangan dari −15 sampai 15"><line x1="10" y1="14" x2="630" y2="14" stroke="currentColor" stroke-width="3"/>';
+ for(var i=MIN;i<=MAX;i++){
+  var x=20+(i-MIN)*20,c=i<0?"var(--neg)":i>0?"var(--pos)":"currentColor",big=i%5===0;
+  s+='<line x1="'+x+'" y1="'+(big?5:9)+'" x2="'+x+'" y2="'+(big?23:19)+'" stroke="'+c+'" stroke-width="2.5"/>';
+  if(big)s+='<text x="'+x+'" y="46" text-anchor="middle" font-size="19" font-weight="800" fill="'+c+'">'+sg(i)+'</text>';
+ }
+ $("line").innerHTML='<div class="frog" id="frog">🐸</div><div class="flag" id="flag">🏁</div>'+s+'</svg>';
+}
+
+function menu(){
+ var h="";
+ LV.forEach(function(l,i){
+  var b=best[i];
+  h+='<button class="lv" data-l="'+i+'"><span class="ic">'+l.ic+'</span><span><b>'+l.n+'</b><small>'+l.d+'</small></span><span class="st">'+(b?("★".repeat(b.s)+"☆".repeat(3-b.s)+"<br>Terbaik "+b.p):"Belum dimainkan")+'</span></button>';
+ });
+ $("lvls").innerHTML=h;
+ document.querySelectorAll(".lv").forEach(function(b){b.addEventListener("click",function(){start(+b.dataset.l)})});
+ show("menu");
+}
+function show(id){["menu","game","end"].forEach(function(i){$(i).classList.toggle("hide",i!==id)})}
+
+function start(l){
+ clearInterval(S.t);
+ S={l:l,i:0,life:3,score:0,streak:0,ok:0,lock:false};
+ show("game");drawLine();next();
+}
+function hud(){
+ $("hLv").textContent=LV[S.l].n;$("hQ").textContent="Soal "+(S.i)+"/"+TOTAL;
+ $("hLife").textContent="❤️".repeat(S.life)+"🖤".repeat(3-S.life);$("hScore").textContent="Skor "+S.score;
+}
+function next(){
+ if(S.i>=TOTAL||S.life<=0)return finish();
+ S.i++;S.cur=gen(S.l);S.lock=false;S.left=TIME;
+ $("qt").innerHTML=S.cur.q;
+ $("opts").innerHTML=S.cur.o.map(function(v,i){return '<button data-v="'+v+'">'+sg(v)+'</button>'}).join("");
+ $("opts").querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){answer(+b.dataset.v,b)})});
+ $("fb").className="fb";$("next").classList.add("hide");
+ $("flag").classList.remove("on");
+ $("frog").style.left=X(S.cur.from)+"%";
+ hud();
+ clearInterval(S.t);
+ S.t=setInterval(function(){
+  S.left-=.1;var p=Math.max(0,S.left/TIME*100);
+  $("tb").style.width=p+"%";$("tb").className=p<30?"low":"";
+  if(S.left<=0){clearInterval(S.t);answer(null,null)}
+ },100);
+}
+function answer(v,btn){
+ if(S.lock)return;S.lock=true;clearInterval(S.t);
+ var c=S.cur,good=v===c.ans,fb=$("fb");
+ $("opts").querySelectorAll("button").forEach(function(b){b.disabled=true;if(+b.dataset.v===c.ans)b.classList.add("right")});
+ $("flag").style.left=X(c.ans)+"%";
+ if(good){
+  var bonus=Math.floor(S.left/2)+Math.min(S.streak,5)*2;
+  S.score+=10+bonus;S.streak++;S.ok++;
+  $("frog").style.left=X(c.ans)+"%";$("flag").classList.add("on");
+  fb.innerHTML='<b class="g">Benar! +'+(10+bonus)+' poin.</b> '+c.e+(S.streak>=3?' 🔥 Beruntun '+S.streak+'x':'');
+ }else{
+  S.life--;S.streak=0;
+  if(btn){btn.classList.add("wrong");btn.parentNode.classList.add("shake")}
+  $("flag").classList.add("on");
+  fb.innerHTML='<b class="r">'+(v===null?'Waktu habis.':'Belum tepat.')+' Jawaban yang benar: '+sg(c.ans)+'.</b> '+c.e;
+ }
+ fb.classList.add("show");hud();
+ var n=$("next");n.textContent=(S.i>=TOTAL||S.life<=0)?"Lihat hasil":"Lanjut";n.classList.remove("hide");n.focus();
+}
+function finish(){
+ clearInterval(S.t);
+ var pct=S.ok/TOTAL,st=S.ok===0?0:pct>=.8?3:pct>=.6?2:1,win=S.life>0;
+ $("eT").textContent=win?"Misi selesai! 🎉":"Nyawa habis 😢";
+ $("eS").textContent="★".repeat(st)+"☆".repeat(3-st);
+ $("eP").textContent=S.score+" poin";
+ $("eM").textContent="Benar "+S.ok+" dari "+TOTAL+" soal. "+(st===3?"Luar biasa, kamu jago bilangan bulat!":st===2?"Bagus. Sedikit lagi menuju bintang tiga.":"Ayo coba lagi. Garis bilangan bisa membantumu.");
+ var b=best[S.l];if(!b||S.score>b.p){best[S.l]={p:S.score,s:Math.max(st,b?b.s:0)}}else if(st>b.s){b.s=st}
+ try{localStorage.setItem(KEY,JSON.stringify(best))}catch(e){}
+ show("end");
+}
+$("next").addEventListener("click",next);
+$("quit").addEventListener("click",function(){clearInterval(S.t);menu()});
+$("again").addEventListener("click",function(){start(S.l)});
+$("toMenu").addEventListener("click",menu);
+try{best=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){best={}}
+menu();
+</script>
+</body>
+</html>
